@@ -22,9 +22,9 @@ home_tag = Tag(
     name="Documentação",
     description="Seleção de documentação: Swagger, Redoc ou RapiDoc",
 )
-paciente_tag = Tag(
-    name="Paciente",
-    description="Adição, visualização, remoção e predição de pacientes com Diabetes",
+wine_tag = Tag(
+    name="Vinho",
+    description="Adição, visualização, remoção e predição de vinhos",
 )
 
 
@@ -44,46 +44,46 @@ def docs():
 
 # Rota de listagem de pacientes
 @app.get(
-    "/pacientes",
-    tags=[paciente_tag],
-    responses={"200": PacienteViewSchema, "404": ErrorSchema},
+    "/wines",
+    tags=[wine_tag],
+    responses={"200": WineViewSchema, "404": ErrorSchema},
 )
-def get_pacientes():
-    """Lista todos os pacientes cadastrados na base
+def get_wines():
+    """Lista todos os vinhos cadastrados na base
     Args:
        none
 
     Returns:
-        list: lista de pacientes cadastrados na base
+        list: lista de vinhos cadastrados na base
     """
-    logger.debug("Coletando dados sobre todos os pacientes")
+    logger.debug("Coletando dados sobre todos os vinhos")
     # Criando conexão com a base
     session = Session()
-    # Buscando todos os pacientes
-    pacientes = session.query(Paciente).all()
+    # Buscando todos os vinhos
+    wines = session.query(Wine).all()
 
-    if not pacientes:
-        # Se não houver pacientes
-        return {"pacientes": []}, 200
+    if not wines:
+        # Se não houver vinhos
+        return {"wines": []}, 200
     else:
-        logger.debug(f"%d pacientes econtrados" % len(pacientes))
-        print(pacientes)
-        return apresenta_pacientes(pacientes), 200
+        logger.debug(f"%d vinhos econtrados" % len(wines))
+        print(wines)
+        return apresenta_wines(wines), 200
 
 
-# Rota de adição de paciente
+# Rota de adição de vinho
 @app.post(
-    "/paciente",
-    tags=[paciente_tag],
+    "/wine",
+    tags=[wine_tag],
     responses={
-        "200": PacienteViewSchema,
+        "200": WineViewSchema,
         "400": ErrorSchema,
         "409": ErrorSchema,
     },
 )
-def predict(form: PacienteSchema):
-    """Adiciona um novo paciente à base de dados
-    Retorna uma representação dos pacientes e diagnósticos associados.
+def predict(form: WineSchema):
+    """Adiciona um novo vinho à base de dados
+    Retorna uma representação dos vinhos e tipos associados.
 
     """
     # Instanciando classes
@@ -91,145 +91,155 @@ def predict(form: PacienteSchema):
     pipeline = Pipeline()
 
     # Recuperando os dados do formulário
-    name = form.name
-    preg = form.preg
-    plas = form.plas
-    pres = form.pres
-    skin = form.skin
-    test = form.test
-    mass = form.mass
-    pedi = form.pedi
-    age = form.age
+    alcohol = form.alcohol
+    malic_acid = form.malic_acid
+    ash = form.ash
+    alcalinity_of_ash = form.alcalinity_of_ash
+    magnesium = form.magnesium
+    flavanoids = form.flavanoids
+    non_flavanoid_phenols = form.non_flavanoid_phenols
+    proanthocyanins = form.proanthocyanins
+    color_intensity = form.color_intensity
+    hue = form.hue
+    od280_od315 = form.od280_od315
+    proline = form.proline
 
     # Preparando os dados para o modelo
     X_input = preprocessador.preparar_form(form)
     # Carregando modelo
-    model_path = "./MachineLearning/pipelines/rf_diabetes_pipeline.pkl"
+    model_path = "./MachineLearning/pipelines/svc_wine_pipeline.pkl"
     modelo = pipeline.carrega_pipeline(model_path)
     # Realizando a predição
     outcome = int(modelo.predict(X_input)[0])
 
-    paciente = Paciente(
-        name=name,
-        preg=preg,
-        plas=plas,
-        pres=pres,
-        skin=skin,
-        test=test,
-        mass=mass,
-        pedi=pedi,
-        age=age,
+    wine = Wine(
+        alcohol=alcohol,
+        malic_acid=malic_acid,
+        ash=ash,
+        alcalinity_of_ash=alcalinity_of_ash,
+        magnesium=magnesium,
+        total_phenols=form.total_phenols,
+        flavanoids=flavanoids,
+        non_flavanoid_phenols=non_flavanoid_phenols,
+        proanthocyanins=proanthocyanins,
+        color_intensity=color_intensity,
+        hue=hue,
+        od280_od315=od280_od315,
+        proline=proline,
         outcome=outcome,
     )
-    logger.debug(f"Adicionando produto de nome: '{paciente.name}'")
+    logger.debug(f"Adicionando vinho de id: '{wine.id}'")
 
     try:
         # Criando conexão com a base
         session = Session()
 
-        # Checando se paciente já existe na base
-        if session.query(Paciente).filter(Paciente.name == form.name).first():
-            error_msg = "Paciente já existente na base :/"
+        # Checando se vinho já existe na base
+        
+        if session.query(Wine).filter(
+            Wine.id == wine.id
+        ).first():
+            error_msg = "Vinho já existente na base :/"
             logger.warning(
-                f"Erro ao adicionar paciente '{paciente.name}', {error_msg}"
+                f"Erro ao adicionar vinho '{wine.id}', {error_msg}"
             )
             return {"message": error_msg}, 409
 
-        # Adicionando paciente
-        session.add(paciente)
+        # Adicionando vinho
+        session.add(wine)
         # Efetivando o comando de adição
         session.commit()
         # Concluindo a transação
-        logger.debug(f"Adicionado paciente de nome: '{paciente.name}'")
-        return apresenta_paciente(paciente), 200
+        logger.debug(f"Adicionado vinho de id: '{wine.id}'")
+        return apresenta_wine(wine), 200
 
     # Caso ocorra algum erro na adição
     except Exception as e:
         error_msg = "Não foi possível salvar novo item :/"
         logger.warning(
-            f"Erro ao adicionar paciente '{paciente.name}', {error_msg}"
+            f"Erro ao adicionar vinho '{wine.id}', {error_msg}"
         )
         return {"message": error_msg}, 400
 
 
-# Métodos baseados em nome
-# Rota de busca de paciente por nome
+# Métodos baseados em id
+# Rota de busca de vinho por id
 @app.get(
-    "/paciente",
-    tags=[paciente_tag],
-    responses={"200": PacienteViewSchema, "404": ErrorSchema},
+    "/wine",
+    tags=[wine_tag],
+    responses={"200": WineViewSchema, "404": ErrorSchema},
 )
-def get_paciente(query: PacienteBuscaSchema):
-    """Faz a busca por um paciente cadastrado na base a partir do nome
+def get_wine(query: WineBuscaSchema):
+    """Faz a busca por um vinho cadastrado na base a partir do id
 
     Args:
-        nome (str): nome do paciente
+        id (int): id do vinho
 
     Returns:
-        dict: representação do paciente e diagnóstico associado
+        dict: representação do vinho e tipo associado
     """
 
-    paciente_nome = query.name
-    logger.debug(f"Coletando dados sobre produto #{paciente_nome}")
+    wine_id = query.id
+    logger.debug(f"Coletando dados sobre vinho #{wine_id}")
     # criando conexão com a base
     session = Session()
     # fazendo a busca
-    paciente = (
-        session.query(Paciente).filter(Paciente.name == paciente_nome).first()
+    wine = (
+        session.query(Wine).filter(Wine.id == wine_id).first()
     )
 
-    if not paciente:
-        # se o paciente não foi encontrado
-        error_msg = f"Paciente {paciente_nome} não encontrado na base :/"
+    if not wine:
+        # se o vinho não foi encontrado
+        error_msg = f"Vinho {wine_id} não encontrado na base :/"
         logger.warning(
-            f"Erro ao buscar produto '{paciente_nome}', {error_msg}"
+            f"Erro ao buscar vinho '{wine_id}', {error_msg}"
         )
-        return {"mesage": error_msg}, 404
+        return {"message": error_msg}, 404
     else:
-        logger.debug(f"Paciente econtrado: '{paciente.name}'")
-        # retorna a representação do paciente
-        return apresenta_paciente(paciente), 200
+        logger.debug(f"Vinho encontrado: '{wine.id}'")
+        # retorna a representação do vinho
+        return apresenta_wine(wine), 200
 
 
-# Rota de remoção de paciente por nome
+# Rota de remoção de vinho por id
 @app.delete(
-    "/paciente",
-    tags=[paciente_tag],
-    responses={"200": PacienteViewSchema, "404": ErrorSchema},
+    "/wine",
+    tags=[wine_tag],
+    responses={"200": WineViewSchema, "404": ErrorSchema},
 )
-def delete_paciente(query: PacienteBuscaSchema):
-    """Remove um paciente cadastrado na base a partir do nome
+def delete_wine(query: WineBuscaSchema):
+    """Remove um vinho cadastrado na base a partir do id
 
     Args:
-        nome (str): nome do paciente
+        id (int): id do vinho
 
     Returns:
         msg: Mensagem de sucesso ou erro
     """
 
-    paciente_nome = unquote(query.name)
-    logger.debug(f"Deletando dados sobre paciente #{paciente_nome}")
+    wine_id = query.id
+    logger.debug(f"Deletando dados sobre vinho '{wine_id}'")
 
     # Criando conexão com a base
     session = Session()
 
-    # Buscando paciente
-    paciente = (
-        session.query(Paciente).filter(Paciente.name == paciente_nome).first()
+    # Buscando vinho
+    wine = (
+        session.query(Wine).filter(Wine.id == wine_id).first()
     )
 
-    if not paciente:
-        error_msg = "Paciente não encontrado na base :/"
+    if not wine:
+        error_msg = "Vinho não encontrado na base :/"
         logger.warning(
-            f"Erro ao deletar paciente '{paciente_nome}', {error_msg}"
+            f"Erro ao deletar vinho '{wine_id}', {error_msg}"
         )
         return {"message": error_msg}, 404
     else:
-        session.delete(paciente)
+        session.delete(wine)
         session.commit()
-        logger.debug(f"Deletado paciente #{paciente_nome}")
+        logger.debug(f"Deletado vinho #{wine_id}")
         return {
-            "message": f"Paciente {paciente_nome} removido com sucesso!"
+            "message": f"Vinho {wine_id} removido com sucesso!"
         }, 200
 
 

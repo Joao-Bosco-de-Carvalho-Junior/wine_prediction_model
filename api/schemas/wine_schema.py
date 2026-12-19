@@ -15,7 +15,7 @@ class WineSchema(BaseModel):
     magnesium: int = 100
     total_phenols: float = 2.0
     flavanoids: float = 2.0
-    nonflavanoid_phenols: float = 0.0
+    non_flavanoid_phenols: float = 0.0
     proanthocyanins: float = 1.0
     color_intensity: float = 2.0
     hue: float = 0.75
@@ -33,7 +33,7 @@ class WineViewSchema(BaseModel):
     magnesium: int = 100
     total_phenols: float = 2.0
     flavanoids: float = 2.0
-    nonflavanoid_phenols: float = 0.0
+    non_flavanoid_phenols: float = 0.0
     proanthocyanins: float = 1.0
     color_intensity: float = 2.0
     hue: float = 0.75
@@ -73,7 +73,7 @@ def apresenta_wine(wine: Wine):
         "magnesium": wine.magnesium,
         "total_phenols": wine.total_phenols,
         "flavanoids": wine.flavanoids,
-        "nonflavanoid_phenols": wine.nonflavanoid_phenols,
+        "non_flavanoid_phenols": wine.non_flavanoid_phenols,
         "proanthocyanins": wine.proanthocyanins,
         "color_intensity": wine.color_intensity,
         "hue": wine.hue,
@@ -98,7 +98,7 @@ def apresenta_wines(wines: List[Wine]):
             "magnesium": wine.magnesium,
             "total_phenols": wine.total_phenols,
             "flavanoids": wine.flavanoids,
-            "nonflavanoid_phenols": wine.nonflavanoid_phenols,
+            "non_flavanoid_phenols": wine.non_flavanoid_phenols,
             "proanthocyanins": wine.proanthocyanins,
             "color_intensity": wine.color_intensity,
             "hue": wine.hue,

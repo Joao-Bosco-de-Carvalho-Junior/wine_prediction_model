@@ -1,5 +1,3 @@
-Testes
-App
-MachineLearning
+botão colab no COLAB
+Rodar testes
 Front
-Parte de salvar arquivos e botão colab no COLAB

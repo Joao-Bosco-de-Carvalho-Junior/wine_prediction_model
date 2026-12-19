@@ -36,7 +36,7 @@ class Wine(Base):
     magnesium = Column("Magnesium", Integer)
     total_phenols = Column("Total phenols", Float)
     flavanoids = Column("Flavanoids", Float)
-    nonflavanoid_phenols = Column("Nonflavanoid phenols", Float)
+    non_flavanoid_phenols = Column("Nonflavanoid phenols", Float)
     proanthocyanins = Column("Proanthocyanins", Float)
     color_intensity = Column("Color intensity", Float)
     hue = Column("Hue", Float)
@@ -46,7 +46,7 @@ class Wine(Base):
     
     def __init__(self, outcome:int, alcohol:float, malic_acid:float, ash:float,
                  alcalinity_of_ash:float, magnesium:int, total_phenols:float,
-                 flavanoids:float, nonflavanoid_phenols:float, proanthocyanins:float,
+                 flavanoids:float, non_flavanoid_phenols:float, proanthocyanins:float,
                  color_intensity:float, hue:float, od280_od315:float, proline:int,
                  data_insercao:Union[DateTime, None] = None):
         """
@@ -62,7 +62,7 @@ class Wine(Base):
             magnesium: magnésio
             total_phenols: fenóis totais
             flavanoids: flavonoides
-            nonflavanoid_phenols: fenóis não flavonoides
+            non_flavanoid_phenols: fenóis não flavonoides
             proanthocyanins: proantocianinas
             color_intensity: intensidade da cor
             hue: matiz
@@ -79,7 +79,7 @@ class Wine(Base):
         self.magnesium = magnesium
         self.total_phenols = total_phenols
         self.flavanoids = flavanoids
-        self.nonflavanoid_phenols = nonflavanoid_phenols
+        self.non_flavanoid_phenols = non_flavanoid_phenols
         self.proanthocyanins = proanthocyanins
         self.color_intensity = color_intensity
         self.hue = hue
