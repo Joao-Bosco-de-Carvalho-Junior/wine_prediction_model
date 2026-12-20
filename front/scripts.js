@@ -3,257 +3,191 @@
   Função para obter a lista existente do servidor via requisição GET
   --------------------------------------------------------------------------------------
 */
-const getList = async () => {
-  let url = 'http://127.0.0.1:5000/pacientes';
-  fetch(url, {
-    method: 'get',
-  })
-    .then((response) => response.json())
-    .then((data) => {
-      data.pacientes.forEach(item => insertList(item.name, 
-                                                item.preg, 
-                                                item.plas,
-                                                item.pres,
-                                                item.skin,
-                                                item.test,
-                                                item.mass,
-                                                item.pedi,
-                                                item.age,
-                                                item.outcome
-                                              ))
-    })
-    .catch((error) => {
-      console.error('Error:', error);
-    });
-}
+const API_BASE_URL = 'http://127.0.0.1:5000';
 
-/*
-  --------------------------------------------------------------------------------------
-  Função para limpar a tabela antes de recarregar os dados
-  --------------------------------------------------------------------------------------
-*/
+const WINE_FIELDS = [
+  'alcohol',
+  'malic_acid',
+  'ash',
+  'alcalinity_of_ash',
+  'magnesium',
+  'total_phenols',
+  'flavanoids',
+  'non_flavanoid_phenols',
+  'proanthocyanins',
+  'color_intensity',
+  'hue',
+  'od280_od315',
+  'proline',
+];
+
+const FORM_IDS = {
+  alcohol: 'newAlcohol',
+  malic_acid: 'newMalic',
+  ash: 'newAsh',
+  alcalinity_of_ash: 'newAlcalinity',
+  magnesium: 'newMagnesium',
+  total_phenols: 'newTotalPhenols',
+  flavanoids: 'newFlavanoids',
+  non_flavanoid_phenols: 'newNonFlavanoidPhenols',
+  proanthocyanins: 'newProanthocyanins',
+  color_intensity: 'newColorIntensity',
+  hue: 'newHue',
+  od280_od315: 'newOd280Od315',
+  proline: 'newProline',
+};
+
+const getJson = async (url, options) => {
+  const response = await fetch(url, options);
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(data.message || 'Erro na comunicação com a API');
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+};
+
 const clearTable = () => {
-  var table = document.getElementById('myTable');
-  // Remove todas as linhas exceto o cabeçalho (primeira linha)
-  while(table.rows.length > 1) {
+  const table = document.getElementById('myTable');
+  while (table.rows.length > 1) {
     table.deleteRow(1);
   }
-}
+};
 
-/*
-  --------------------------------------------------------------------------------------
-  Função para recarregar a lista completa do servidor
-  --------------------------------------------------------------------------------------
-*/
+const getList = async () => {
+  try {
+    const data = await getJson(`${API_BASE_URL}/wines`);
+    clearTable();
+    data.wines.forEach(insertWine);
+  } catch (error) {
+    console.error('Erro ao listar vinhos:', error);
+    alert(`Não foi possível carregar os vinhos. ${error.message}`);
+  }
+};
+
 const refreshList = async () => {
-  clearTable();
   await getList();
-}
+};
 
-/*
-  --------------------------------------------------------------------------------------
-  Chamada da função para carregamento inicial dos dados
-  --------------------------------------------------------------------------------------
-*/
-// Carrega a lista apenas uma vez quando a página é carregada
-document.addEventListener('DOMContentLoaded', function() {
-  getList();
-});
-
-
-
-
-/*
-  --------------------------------------------------------------------------------------
-  Função para colocar um item na lista do servidor via requisição POST
-  --------------------------------------------------------------------------------------
-*/
-const postItem = async (inputPatient, inputPreg, inputPlas,
-                        inputPres, inputSkin, inputTest, 
-                        inputMass, inputPedi, inputAge) => {
-    
+const postItem = async (wine) => {
   const formData = new FormData();
-  formData.append('name', inputPatient);
-  formData.append('preg', inputPreg);
-  formData.append('plas', inputPlas);
-  formData.append('pres', inputPres);
-  formData.append('skin', inputSkin);
-  formData.append('test', inputTest);
-  formData.append('mass', inputMass);
-  formData.append('pedi', inputPedi);
-  formData.append('age', inputAge);
+  WINE_FIELDS.forEach((field) => formData.append(field, wine[field]));
 
-  let url = 'http://127.0.0.1:5000/paciente';
-  return fetch(url, {
-    method: 'post',
-    body: formData
-  })
-    .then((response) => response.json())
-    .then((data) => {
-      return data; // Retorna os dados do paciente com o diagnóstico
-    })
-    .catch((error) => {
-      console.error('Error:', error);
-      throw error;
-    });
-}
+  return getJson(`${API_BASE_URL}/wine`, {
+    method: 'POST',
+    body: formData,
+  });
+};
 
+const deleteItem = async (wineId) => {
+  await getJson(`${API_BASE_URL}/wine?id=${encodeURIComponent(wineId)}`, {
+    method: 'DELETE',
+  });
+};
 
-/*
-  --------------------------------------------------------------------------------------
-  Função para criar um botão close para cada item da lista
-  --------------------------------------------------------------------------------------
-*/
-const insertDeleteButton = (parent) => {
-  let span = document.createElement("span");
-  let txt = document.createTextNode("\u00D7");
-  span.className = "close";
-  span.appendChild(txt);
+const formatOutcome = (outcome) => `Tipo ${outcome}`;
+
+const insertDeleteButton = (parent, wineId) => {
+  const span = document.createElement('span');
+  span.className = 'close';
+  span.textContent = '\u00D7';
+  span.title = 'Remover vinho';
+
+  span.addEventListener('click', async () => {
+    if (!confirm('Você tem certeza que deseja remover este vinho?')) return;
+
+    try {
+      await deleteItem(wineId);
+      parent.parentElement.remove();
+      alert('Vinho removido!');
+    } catch (error) {
+      console.error('Erro ao remover vinho:', error);
+      alert(`Não foi possível remover o vinho. ${error.message}`);
+    }
+  });
+
   parent.appendChild(span);
-}
+};
 
-/*
-  --------------------------------------------------------------------------------------
-  Função para remover um item da lista de acordo com o click no botão close
-  --------------------------------------------------------------------------------------
-*/
-const removeElement = () => {
-  let close = document.getElementsByClassName("close");
-  // var table = document.getElementById('myTable');
-  let i;
-  for (i = 0; i < close.length; i++) {
-    close[i].onclick = function () {
-      let div = this.parentElement.parentElement;
-      const nomeItem = div.getElementsByTagName('td')[0].innerHTML
-      if (confirm("Você tem certeza?")) {
-        div.remove()
-        deleteItem(nomeItem)
-        alert("Removido!")
-      }
+const insertWine = (wine) => {
+  const table = document.getElementById('myTable');
+  const row = table.insertRow();
+  row.dataset.wineId = wine.id;
+
+  WINE_FIELDS.forEach((field) => {
+    const cell = row.insertCell();
+    cell.textContent = wine[field];
+  });
+
+  const outcomeCell = row.insertCell();
+  outcomeCell.textContent = formatOutcome(wine.outcome);
+  outcomeCell.className = `wine-type-${wine.outcome}`;
+
+  const deleteCell = row.insertCell();
+  insertDeleteButton(deleteCell, wine.id);
+};
+
+const readWineForm = () => {
+  const wine = {};
+
+  for (const [field, elementId] of Object.entries(FORM_IDS)) {
+    const rawValue = document.getElementById(elementId).value.trim();
+
+    if (rawValue === '') {
+      throw new Error('Preencha todos os campos antes de realizar a predição.');
+    }
+
+    const value = Number(rawValue);
+    if (!Number.isFinite(value)) {
+      throw new Error(`O campo ${field} precisa ser um número válido.`);
+    }
+
+    wine[field] = value;
+  }
+
+  return wine;
+};
+
+const clearWineForm = () => {
+  Object.values(FORM_IDS).forEach((elementId) => {
+    document.getElementById(elementId).value = '';
+  });
+};
+
+const newItem = async (event) => {
+  if (event) event.preventDefault();
+
+  try {
+    const wine = readWineForm();
+    const result = await postItem(wine);
+
+    clearWineForm();
+    await refreshList();
+    alert(`Vinho adicionado com sucesso!\nPredição: ${formatOutcome(result.outcome)}`);
+
+    document.querySelector('.items').scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    });
+  } catch (error) {
+    console.error('Erro ao adicionar vinho:', error);
+
+    if (error.status === 409) {
+      alert(error.message);
+    } else {
+      alert(error.message);
     }
   }
-}
+};
 
-/*
-  --------------------------------------------------------------------------------------
-  Função para deletar um item da lista do servidor via requisição DELETE
-  --------------------------------------------------------------------------------------
-*/
-const deleteItem = (item) => {
-  console.log(item)
-  let url = 'http://127.0.0.1:5000/paciente?name='+item;
-  fetch(url, {
-    method: 'delete'
-  })
-    .then((response) => response.json())
-    .catch((error) => {
-      console.error('Error:', error);
-    });
-}
+document.addEventListener('DOMContentLoaded', () => {
+  getList();
 
-/*
-  --------------------------------------------------------------------------------------
-  Função para adicionar um novo item com nome, quantidade e valor 
-  --------------------------------------------------------------------------------------
-*/
-const newItem = async (event) => {
-  event.preventDefault();
-
-  let inputPatient = document.getElementById("newInput").value;
-  let inputPreg = document.getElementById("newPreg").value;
-  let inputPlas = document.getElementById("newPlas").value;
-  let inputPres = document.getElementById("newPres").value;
-  let inputSkin = document.getElementById("newSkin").value;
-  let inputTest = document.getElementById("newTest").value;
-  let inputMass = document.getElementById("newMass").value;
-  let inputPedi = document.getElementById("newPedi").value;
-  let inputAge = document.getElementById("newAge").value;
-
-  // Verifique se o nome do produto já existe antes de adicionar
-  const checkUrl = `http://127.0.0.1:5000/pacientes?nome=${inputPatient}`;
-  fetch(checkUrl, {
-    method: 'get'
-  })
-    .then((response) => response.json())
-    .then(async (data) => {
-      if (data.pacientes && data.pacientes.some(item => item.name === inputPatient)) {
-        alert("O paciente já está cadastrado.\nCadastre o paciente com um nome diferente ou atualize o existente.");
-      } else if (inputPatient === '') {
-        alert("O nome do paciente não pode ser vazio!");
-      } else if (isNaN(inputPreg) || isNaN(inputPlas) || isNaN(inputPres) || isNaN(inputSkin) || isNaN(inputTest) || isNaN(inputMass) || isNaN(inputPedi) || isNaN(inputAge)) {
-        alert("Esse(s) campo(s) precisam ser números!");
-      } else {
-        try {
-          // Envia os dados para o servidor e aguarda a resposta com o diagnóstico
-          const result = await postItem(inputPatient, inputPreg, inputPlas, inputPres, inputSkin, inputTest, inputMass, inputPedi, inputAge);
-            // Limpa o formulário
-          document.getElementById("newInput").value = "";
-          document.getElementById("newPreg").value = "";
-          document.getElementById("newPlas").value = "";
-          document.getElementById("newPres").value = "";
-          document.getElementById("newSkin").value = "";
-          document.getElementById("newTest").value = "";
-          document.getElementById("newMass").value = "";
-          document.getElementById("newPedi").value = "";
-          document.getElementById("newAge").value = "";
-          
-          // Recarrega a lista completa para mostrar o novo paciente com o diagnóstico
-          await refreshList();
-          
-          // Mostra mensagem de sucesso com o diagnóstico
-          const diagnostico = result.outcome === 1 ? "DIABÉTICO" : "NÃO DIABÉTICO";
-          alert(`Paciente adicionado com sucesso!\nDiagnóstico: ${diagnostico}`);
-          
-          // Scroll para a tabela para mostrar o novo resultado
-          document.querySelector('.items').scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'center' 
-          });
-          
-        } catch (error) {
-          console.error('Erro ao adicionar paciente:', error);
-          alert("Erro ao adicionar paciente. Tente novamente.");
-        }
-      }
-    })
-    .catch((error) => {
-      console.error('Error:', error);
-      alert("Erro ao verificar paciente existente. Tente novamente.");
-    });
-}
-
-
-/*
-  --------------------------------------------------------------------------------------
-  Função para inserir items na lista apresentada
-  --------------------------------------------------------------------------------------
-*/
-const insertList = (namePatient, preg, plas, pres, skin, test, mass, pedi, age, outcome) => {
-  var item = [namePatient, preg, plas, pres, skin, test, mass, pedi, age];
-  var table = document.getElementById('myTable');
-  var row = table.insertRow();
-
-  // Insere as células com os dados do paciente
-  for (var i = 0; i < item.length; i++) {
-    var cell = row.insertCell(i);
-    cell.textContent = item[i];
+  const button = document.querySelector('.addBtn');
+  if (button) {
+    button.addEventListener('click', newItem);
   }
-
-  // Insere a célula do diagnóstico com styling
-  var diagnosticCell = row.insertCell(item.length);
-  const diagnosticText = outcome === 1 ? "DIABÉTICO" : "NÃO DIABÉTICO";
-  diagnosticCell.textContent = diagnosticText;
-  
-  // Aplica styling baseado no diagnóstico
-  if (outcome === 1) {
-    diagnosticCell.className = "diagnostic-positive";
-  } else {
-    diagnosticCell.className = "diagnostic-negative";
-  }
-
-  // Insere o botão de deletar
-  var deleteCell = row.insertCell(-1);
-  insertDeleteButton(deleteCell);
-
-  removeElement();
-}
+});

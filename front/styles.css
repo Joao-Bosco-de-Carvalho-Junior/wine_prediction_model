@@ -198,7 +198,7 @@ table{
     }
     
     th:nth-child(10), td:nth-child(10) {
-        min-width: 100px; /* Diagnostic column */
+        min-width: 100px; /* Outcome column */
     }
     
     .newItem {
@@ -324,16 +324,23 @@ tr:hover {
     background: rgb(200, 199, 199);
 }
 
-/* Diagnostic styling */
-.diagnostic-positive {
-    background-color: #ffebee !important;
-    color: #c62828;
+
+/* Estilos para as classificações do modelo */
+.wine-type-1 {
+    background-color: #e8f5e9 !important;
+    color: #1b5e20;
     font-weight: bold;
 }
 
-.diagnostic-negative {
-    background-color: #e8f5e8 !important;
-    color: #2e7d32;
+.wine-type-2 {
+    background-color: #fff8e1 !important;
+    color: #f57f17;
+    font-weight: bold;
+}
+
+.wine-type-3 {
+    background-color: #f3e5f5 !important;
+    color: #6a1b9a;
     font-weight: bold;
 }
 
