@@ -1,6 +1,9 @@
 from sklearn.model_selection import train_test_split
 import pickle
 import numpy as np
+from pathlib import Path
+
+MACHINE_LEARNING_DIR = Path(__file__).resolve().parent.parent / "MachineLearning"
 
 class PreProcessador:
 
@@ -41,7 +44,7 @@ class PreProcessador:
                             form.magnesium,
                             form.total_phenols,
                             form.flavanoids,
-                            form.nonflavanoid_phenols,
+                            form.non_flavanoid_phenols,
                             form.proanthocyanins,
                             form.color_intensity,
                             form.hue,
@@ -55,6 +58,8 @@ class PreProcessador:
     def scaler(self, X_train):
         """ Normaliza os dados. """
         # normalização/padronização
-        scaler = pickle.load(open('./MachineLearning/scalers/minmax_scaler_wine.pkl', 'rb'))
+        scaler_path = MACHINE_LEARNING_DIR / "scalers" / "minmax_scaler_wine.pkl"
+        with scaler_path.open("rb") as file:
+            scaler = pickle.load(file)
         reescaled_X_train = scaler.transform(X_train)
         return reescaled_X_train

@@ -67,13 +67,10 @@ def test_get_wines_empty(client):
 
 def test_add_wine_prediction(client, sample_wine_data):
     """Testa a adição de um vinho com predição"""
-    # Agora testamos a adição
-    response = client.post('/wine', 
-                          data=json.dumps(sample_wine_data),
-                          content_type='application/json')
+    response = client.post('/wine', data=sample_wine_data)
     
     assert response.status_code == 200
-    data = json.loads(response.data)
+    data = response.get_json()
     
     # Verifica se o vinho foi criado com todas as informações
     assert data['alcohol'] == sample_wine_data['alcohol']
@@ -97,14 +94,11 @@ def test_add_wine_prediction(client, sample_wine_data):
 def test_add_duplicate_wine(client, sample_wine_data):
     """Testa a adição de um vinho duplicado"""
     # Primeiro adiciona o vinho
-    client.post('/wine', 
-                data=json.dumps(sample_wine_data),
-                content_type='application/json')
+    create_response = client.post('/wine', data=sample_wine_data)
+    assert create_response.status_code == 200
     
     # Tenta adicionar novamente
-    response = client.post('/wine', 
-                          data=json.dumps(sample_wine_data),
-                          content_type='application/json')
+    response = client.post('/wine', data=sample_wine_data)
     
     assert response.status_code == 409
     data = json.loads(response.data)
@@ -116,8 +110,7 @@ def test_get_wine_by_id(client, sample_wine_data):
     # Primeiro adiciona o vinho
     create_response = client.post(
         '/wine',
-        data=json.dumps(sample_wine_data),
-        content_type='application/json',
+        data=sample_wine_data,
     )
     wine_id = json.loads(create_response.data)['id']
     
@@ -139,8 +132,7 @@ def test_delete_wine(client, sample_wine_data):
     # Primeiro adiciona o vinho
     create_response = client.post(
         '/wine',
-        data=json.dumps(sample_wine_data),
-        content_type='application/json',
+        data=sample_wine_data,
     )
     wine_id = json.loads(create_response.data)['id']
     
@@ -177,12 +169,11 @@ def test_prediction_edge_cases(client):
         "proline": 700
     }
     
-    response = client.post('/wine', 
-                          data=json.dumps(min_data),
-                          content_type='application/json')
+    response = client.post('/wine', data=min_data)
     assert response.status_code == 200
     data = json.loads(response.data)
     assert 'outcome' in data
+    assert all(data[key] == value for key, value in min_data.items())
     
     # Teste com valores máximos típicos
     max_data = {
@@ -201,10 +192,9 @@ def test_prediction_edge_cases(client):
         "proline": 1900
     }
     
-    response = client.post('/wine', 
-                          data=json.dumps(max_data),
-                          content_type='application/json')
+    response = client.post('/wine', data=max_data)
     assert response.status_code == 200
     data = json.loads(response.data)
     assert 'outcome' in data
+    assert all(data[key] == value for key, value in max_data.items())
 

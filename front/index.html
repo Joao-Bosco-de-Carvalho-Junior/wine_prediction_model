@@ -7,7 +7,7 @@
 
     <link rel="stylesheet" href="styles.css">
 
-    <title>AI Diabetes System</title>
+    <title>Preditor de tipo de vinho</title>
     <link rel="icon" href="img/home_logo.jpeg" type="image/png">
 </head>
 
@@ -15,10 +15,10 @@
      <!-- Cabeçalho de informações do sistema -->
     <header>
         <div class="title">
-            <h2>Bem-Vindo ao AI Diabetes System</h2>
+            <h2>Bem-Vindo ao Preditor de tipo de vinho</h2>
             <br>
-            <p>Este sistema foi desenvolvido para auxiliar no diagnóstico de diabetes.</p>
-            <p>Para isso, basta preencher os campos abaixo com os dados do paciente e clicar em "Diagnosticar".</p>
+            <p>Este sistema foi desenvolvido para auxiliar na predição do tipo de vinho.</p>
+            <p>Para isso, basta preencher os campos abaixo com os dados do vinho e clicar em "Descobrir".</p>
         </div>
         <!-- <div class="banner">
             <img src="img/home.jpeg">
@@ -28,30 +28,38 @@
      <!-- Opções para adicionar um novo item -->
      
     <section class="newItem">
-        <input type="text" id="newInput" placeholder="Nome">
-        <input type="text" id="newPreg" placeholder="Pregancies">
-        <input type="text" id="newPlas" placeholder="Glucose">
-        <input type="text" id="newPres" placeholder="Blood Pressure">
-        <input type="text" id="newSkin" placeholder="Skin Thickness">
-        <input type="text" id="newTest" placeholder="Insulin">
-        <input type="text" id="newMass" placeholder="BMI">
-        <input type="text" id="newPedi" placeholder="Diabetes Pedigree Function">
-        <input type="text" id="newAge" placeholder="Age">
-        <button type="button" onclick="newItem(event)" class="addBtn">Diagnosticar</button>
+        <input type="text" id="newAlcohol" placeholder="Alcohol">
+        <input type="text" id="newMalic" placeholder="Malic Acid">
+        <input type="text" id="newAsh" placeholder="Ash">
+        <input type="text" id="newAlcalinity" placeholder="Alcalinity of Ash">
+        <input type="text" id="newMagnesium" placeholder="Magnesium">
+        <input type="text" id="newTotalPhenols" placeholder="Total Phenols">
+        <input type="text" id="newFlavanoids" placeholder="Flavanoids">
+        <input type="text" id="newNonFlavanoidPhenols" placeholder="Non Flavanoid Phenols">
+        <input type="text" id="newProanthocyanins" placeholder="Proanthocyanins">
+        <input type="text" id="newColorIntensity" placeholder="Color Intensity">
+        <input type="text" id="newHue" placeholder="Hue">
+        <input type="text" id="newOd280Od315" placeholder="OD280/OD315">
+        <input type="text" id="newProline" placeholder="Proline">
+        <button type="button" onclick="newItem(event)" class="addBtn">Descobrir</button>
     </section>    <!-- Tabela com items existentes -->
     <section class="items">
         <div class="table-container">
             <table id="myTable">
                 <tr>
-                    <th>Nome</th>
-                    <th>Pregancies</th>
-                    <th>Glucose</th>
-                    <th>Blood Pressure</th>
-                    <th>Skin Thickness</th>
-                    <th>Insulin</th>
-                    <th>BMI</th>
-                    <th>Diabetes Pedigree Function</th>
-                    <th>Age</th>
+                    <th>Alcohol</th>
+                    <th>Malic Acid</th>
+                    <th>Ash</th>
+                    <th>Alcalinity of Ash</th>
+                    <th>Magnesium</th>
+                    <th>Total Phenols</th>
+                    <th>Flavanoids</th>
+                    <th>Non Flavanoid Phenols</th>
+                    <th>Proanthocyanins</th>
+                    <th>Color Intensity</th>
+                    <th>Hue</th>
+                    <th>OD280/OD315</th>
+                    <th>Proline</th>
                     <th>Diagnostic</th>
                     <th><img src="https://cdn-icons-png.flaticon.com/512/126/126468.png" width="15" height="15"></th>
                     <!-- <th><img src="img/edit.png" width="15" height="15"></th> -->

@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional, List
-from api.model.wine import Wine
+from model.wine import Wine
 import json
 import numpy as np
 

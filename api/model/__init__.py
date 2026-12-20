@@ -5,7 +5,7 @@ import os
 
 # importando os elementos definidos no modelo
 from model.base import Base
-from api.model.wine import Wine
+from model.wine import Wine
 from model.modelo import Model
 from model.pipeline import Pipeline
 from model.preprocessador import PreProcessador

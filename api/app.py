@@ -1,6 +1,7 @@
 from flask_openapi3 import OpenAPI, Info, Tag
 from flask import redirect
 from urllib.parse import unquote
+from pathlib import Path
 
 from sqlalchemy.exc import IntegrityError
 
@@ -9,6 +10,7 @@ from logger import logger
 from schemas import *
 from flask_cors import CORS
 
+MACHINE_LEARNING_DIR = Path(__file__).resolve().parent / "MachineLearning"
 
 # Instanciando o objeto OpenAPI
 info = Info(title="Minha API", version="1.0.0")
@@ -107,7 +109,7 @@ def predict(form: WineSchema):
     # Preparando os dados para o modelo
     X_input = preprocessador.preparar_form(form)
     # Carregando modelo
-    model_path = "./MachineLearning/pipelines/svc_wine_pipeline.pkl"
+    model_path = str(MACHINE_LEARNING_DIR / "pipelines" / "svc_wine_pipeline.pkl")
     modelo = pipeline.carrega_pipeline(model_path)
     # Realizando a predição
     outcome = int(modelo.predict(X_input)[0])
@@ -137,11 +139,23 @@ def predict(form: WineSchema):
         # Checando se vinho já existe na base
         
         if session.query(Wine).filter(
-            Wine.id == wine.id
+            Wine.alcohol == wine.alcohol,
+            Wine.malic_acid == wine.malic_acid,
+            Wine.ash == wine.ash,
+            Wine.alcalinity_of_ash == wine.alcalinity_of_ash,
+            Wine.magnesium == wine.magnesium,
+            Wine.total_phenols == wine.total_phenols,
+            Wine.flavanoids == wine.flavanoids,
+            Wine.non_flavanoid_phenols == wine.non_flavanoid_phenols,
+            Wine.proanthocyanins == wine.proanthocyanins,
+            Wine.color_intensity == wine.color_intensity,
+            Wine.hue == wine.hue,
+            Wine.od280_od315 == wine.od280_od315,
+            Wine.proline == wine.proline,
         ).first():
             error_msg = "Vinho já existente na base :/"
             logger.warning(
-                f"Erro ao adicionar vinho '{wine.id}', {error_msg}"
+                f"Erro ao adicionar vinho, {error_msg}"
             )
             return {"message": error_msg}, 409
 
@@ -157,7 +171,7 @@ def predict(form: WineSchema):
     except Exception as e:
         error_msg = "Não foi possível salvar novo item :/"
         logger.warning(
-            f"Erro ao adicionar vinho '{wine.id}', {error_msg}"
+            f"Erro ao adicionar vinho, {error_msg}"
         )
         return {"message": error_msg}, 400
 

@@ -1,12 +1,16 @@
 from model import *
+from pathlib import Path
 
-# To run: pytest -v test_modelos.py
+MACHINE_LEARNING_DIR = Path(__file__).resolve().parent / "MachineLearning"
+
+# To run: pytest -v api/test_modelos.py
 
 # Instanciação das Classes
 carregador = Carregador()
 modelo = Model()
 avaliador = Avaliador()
 pipeline = Pipeline()
+preprocessador = PreProcessador()
 
 # Parâmetros    
 url_dados = "https://archive.ics.uci.edu/ml/machine-learning-databases/wine/wine.data"
@@ -24,11 +28,11 @@ y = array[:,0]
 # O nome do método a ser testado necessita começar com "test_"
 def test_modelo_svm():  
     # Importando o modelo de SVM
-    svm_path = './MachineLearning/models/svc_wine_classifier.pkl'
+    svm_path = str(MACHINE_LEARNING_DIR / 'models' / 'svc_wine_classifier.pkl')
     modelo_svm = modelo.carrega_modelo(svm_path)
 
     # Obtendo as métricas do SVM
-    acuracia_svm = avaliador.avaliar(modelo_svm, X, y)
+    acuracia_svm = avaliador.avaliar(modelo_svm, preprocessador.scaler(X), y)
     
     # Testando as métricas do SVM 
     # Modifique as métricas de acordo com seus requisitos
@@ -40,7 +44,7 @@ def test_modelo_svm():
 # Método para testar pipeline SVM a partir do arquivo correspondente
 def test_modelo_svm_pipeline():
     # Importando pipeline de SVM
-    svm_path = './MachineLearning/pipelines/svc_wine_pipeline.pkl'
+    svm_path = str(MACHINE_LEARNING_DIR / 'pipelines' / 'svc_wine_pipeline.pkl')
     modelo_svm = pipeline.carrega_pipeline(svm_path)
 
     # Obtendo as métricas do SVM
