@@ -1,3 +1,2 @@
-botão colab no COLAB
 Rodar testes
 Front
