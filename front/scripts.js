@@ -1,10 +1,10 @@
-/*
-  --------------------------------------------------------------------------------------
-  Função para obter a lista existente do servidor via requisição GET
-  --------------------------------------------------------------------------------------
-*/
+// Script para gerenciar a interface de vinhos e comunicação com a API
+
+//Caminho comum da API
 const API_BASE_URL = 'http://127.0.0.1:5000';
 
+
+// Campos do modelo/schema de vinho
 const WINE_FIELDS = [
   'alcohol',
   'malic_acid',
@@ -21,6 +21,7 @@ const WINE_FIELDS = [
   'proline',
 ];
 
+// IDs dos campos do formulário de novo vinho
 const FORM_IDS = {
   alcohol: 'newAlcohol',
   malic_acid: 'newMalic',
@@ -37,6 +38,8 @@ const FORM_IDS = {
   proline: 'newProline',
 };
 
+
+// Função auxiliar para realizar requisições HTTP e tratar erros
 const getJson = async (url, options) => {
   const response = await fetch(url, options);
   const data = await response.json().catch(() => ({}));
@@ -50,6 +53,7 @@ const getJson = async (url, options) => {
   return data;
 };
 
+// Limpa a tabela de vinhos
 const clearTable = () => {
   const table = document.getElementById('myTable');
   while (table.rows.length > 1) {
@@ -57,6 +61,7 @@ const clearTable = () => {
   }
 };
 
+// Obtém a lista de vinhos do servidor
 const getList = async () => {
   try {
     const data = await getJson(`${API_BASE_URL}/wines`);
@@ -68,10 +73,12 @@ const getList = async () => {
   }
 };
 
+// Atualiza a lista de vinhos
 const refreshList = async () => {
   await getList();
 };
 
+// Envia um novo vinho para o servidor
 const postItem = async (wine) => {
   const formData = new FormData();
   WINE_FIELDS.forEach((field) => formData.append(field, wine[field]));
@@ -82,14 +89,18 @@ const postItem = async (wine) => {
   });
 };
 
+// Remove um vinho do servidor
 const deleteItem = async (wineId) => {
   await getJson(`${API_BASE_URL}/wine?id=${encodeURIComponent(wineId)}`, {
     method: 'DELETE',
   });
 };
 
+// Formata o resultado da predição do modelo
 const formatOutcome = (outcome) => `Tipo ${outcome}`;
 
+
+// Insere o botão de deletar em uma célula da tabela
 const insertDeleteButton = (parent, wineId) => {
   const span = document.createElement('span');
   span.className = 'close';
@@ -112,6 +123,7 @@ const insertDeleteButton = (parent, wineId) => {
   parent.appendChild(span);
 };
 
+// Insere um vinho na tabela
 const insertWine = (wine) => {
   const table = document.getElementById('myTable');
   const row = table.insertRow();
@@ -130,6 +142,8 @@ const insertWine = (wine) => {
   insertDeleteButton(deleteCell, wine.id);
 };
 
+
+// Lê os valores do formulário de novo vinho
 const readWineForm = () => {
   const wine = {};
 
@@ -151,12 +165,14 @@ const readWineForm = () => {
   return wine;
 };
 
+// Limpa os campos do formulário de novo vinho
 const clearWineForm = () => {
   Object.values(FORM_IDS).forEach((elementId) => {
     document.getElementById(elementId).value = '';
   });
 };
 
+// Adiciona um novo vinho
 const newItem = async (event) => {
   if (event) event.preventDefault();
 
