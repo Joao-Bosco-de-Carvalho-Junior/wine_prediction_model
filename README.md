@@ -23,8 +23,8 @@ Os dados são:
 Foram avaliados os modelos KNN, Árvore de Classificação, Naive Bayes e SVM.
 O que teve melhor resultado foi o SVM com normalização com os hiperparâmetros {'SVM__C': 1, 'SVM__gamma': 1, 'SVM__kernel': 'rbf'}, com acurácia de 99% no treino e 97% no teste.
 
-Obs: modelo treinado a partir do dataset Wine da UCI Machine Learning Repository
-[text](https://archive.ics.uci.edu/dataset/109/wine)
+Obs: modelo treinado a partir do dataset [Wine](https://archive.ics.uci.edu/dataset/109/wine) da UCI Machine Learning Repository
+
 
 ---
 ## Como executar
