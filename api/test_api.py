@@ -3,7 +3,7 @@ import json
 from app import app
 from model import Session, Wine
 
-# To run: pytest -v test_api.py
+# To run: pytest -v api/test_api.py (se raiz terminal em wine_prediction_model)
 
 @pytest.fixture
 def client():

@@ -3,7 +3,7 @@ from pathlib import Path
 
 MACHINE_LEARNING_DIR = Path(__file__).resolve().parent / "MachineLearning"
 
-# To run: pytest -v api/test_modelos.py
+# To run: pytest -v api/test_modelos.py (se raiz terminal em wine_prediction_model)
 
 # Instanciação das Classes
 carregador = Carregador()
