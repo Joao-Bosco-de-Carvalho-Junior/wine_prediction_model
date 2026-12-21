@@ -29,4 +29,4 @@ Obs: modelo treinado a partir do dataset [Wine](https://archive.ics.uci.edu/data
 ---
 ## Como executar
 
-Basta fazer o download do projeto e abrir o arquivo index.html no seu browser.
+Fazer o download do projeto, instalar requerimentos, rodar flask e abrir local host (ou index.html)
